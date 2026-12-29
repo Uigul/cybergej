@@ -11,4 +11,6 @@ npm run e2e        # testy w przeglądarce (raz wcześniej: npx playwright insta
 npm run build      # wersja produkcyjna w dist/
 ```
 
+Dopisz `?debug` do adresu, aby zobaczyć licznik FPS i położenie paletki.
+
 Lekcje do kolejnych etapów są w [docs/lekcje](docs/lekcje).

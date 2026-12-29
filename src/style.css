@@ -89,3 +89,11 @@ button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 4px;
 }
+
+#debug {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  font: 1rem ui-monospace, monospace;
+  pointer-events: none;
+}
