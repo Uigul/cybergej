@@ -4,17 +4,46 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#070a1a" />
-    <link rel="icon" href="data:," />
+    <meta name="description" content="Neonowy cymbergaj dla dwóch osób na jednym tablecie." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
     <title>Neon Hockey</title>
-    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
-    <main id="start-screen" class="screen">
+
+    <button id="pause-button" type="button" data-action="pause" aria-label="Pauza" hidden></button>
+
+    <main id="menu" class="screen">
       <h1><span class="cyan">Neon</span> <span class="magenta">Hockey</span></h1>
-      <p>Dwóch graczy, jeden tablet.</p>
-      <button id="play" type="button">Graj</button>
+      <p>Połóżcie tablet między sobą. Każdy przesuwa paletkę palcem po swojej połowie. Wygrywa 7 goli.</p>
+      <button type="button" id="play" class="primary" data-action="start" disabled>Graj</button>
+      <ul id="power-ups"></ul>
+      <button type="button" class="quiet" data-action="mute"></button>
     </main>
+
+    <section id="pause" class="screen" aria-label="Pauza" hidden>
+      <h2>Pauza</h2>
+      <button type="button" class="primary" data-action="resume">Wznów</button>
+      <button type="button" data-action="start">Zagraj od nowa</button>
+      <button type="button" data-action="quit">Menu</button>
+      <button type="button" class="quiet" data-action="mute"></button>
+    </section>
+
+    <section id="result" class="screen" aria-label="Koniec meczu" hidden>
+      <div class="for-left cyan"></div>
+      <div class="actions">
+        <button type="button" class="primary" data-action="start">Rewanż</button>
+        <button type="button" data-action="quit">Menu</button>
+      </div>
+      <div class="for-right magenta"></div>
+    </section>
+
+    <section id="failure" class="screen" hidden>
+      <h2>Nie udało się uruchomić gry</h2>
+      <p>Gra potrzebuje WebGL. Zaktualizuj przeglądarkę lub włącz akcelerację sprzętową i odśwież stronę.</p>
+    </section>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

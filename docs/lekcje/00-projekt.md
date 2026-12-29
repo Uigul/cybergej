@@ -1,5 +1,7 @@
 # Etap 0: projekt i narzędzia
 
+> Lekcja opisuje kod z początku projektu (commit `2cd4fef`). Część plików wygląda dziś inaczej.
+
 ## Odpowiedniki z Pythona
 
 | Tu | W Pythonie | Do czego |
