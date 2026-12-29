@@ -1,17 +1,21 @@
-import type { PlayerInput } from '../sim/world';
+import { FIELD } from '../core/viewport';
+import type { Inputs, PlayerInput, Side } from '../sim/types';
 import type { Vec2 } from '../sim/vec2';
 
-const KEY_DIRECTIONS: Record<string, Vec2> = {
-  KeyW: { x: 0, y: -1 },
-  KeyS: { x: 0, y: 1 },
-  KeyA: { x: -1, y: 0 },
-  KeyD: { x: 1, y: 0 },
+const KEYS: Record<string, { side: Side; x: number; y: number }> = {
+  KeyW: { side: 'left', x: 0, y: -1 },
+  KeyS: { side: 'left', x: 0, y: 1 },
+  KeyA: { side: 'left', x: -1, y: 0 },
+  KeyD: { side: 'left', x: 1, y: 0 },
+  ArrowUp: { side: 'right', x: 0, y: -1 },
+  ArrowDown: { side: 'right', x: 0, y: 1 },
+  ArrowLeft: { side: 'right', x: -1, y: 0 },
+  ArrowRight: { side: 'right', x: 1, y: 0 },
 };
 
-/** Zbiera dotyk, mysz i WASD. Symulacja odczytuje stan przez read(). */
+/** Zbiera dotyk, mysz i klawiaturę. Każdy palec należy do gracza, na którego połowie zaczął. */
 export class Controls {
-  private pointerId: number | null = null;
-  private target: Vec2 | null = null;
+  private readonly fingers = new Map<number, { side: Side; target: Vec2 }>();
   private readonly keys = new Set<string>();
   private readonly toField: (x: number, y: number) => Vec2;
 
@@ -19,17 +23,19 @@ export class Controls {
     this.toField = toField;
 
     canvas.addEventListener('pointerdown', (event) => {
-      if (this.pointerId !== null) return; // drugi palec dojdzie w etapie 2
-      this.pointerId = event.pointerId;
+      const target = this.toField(event.clientX, event.clientY);
+      const side: Side = target.x < FIELD.width / 2 ? 'left' : 'right';
       canvas.setPointerCapture(event.pointerId);
-      this.follow(event);
+      this.fingers.set(event.pointerId, { side, target });
     });
     canvas.addEventListener('pointermove', (event) => {
-      if (event.pointerId === this.pointerId) this.follow(event);
+      const finger = this.fingers.get(event.pointerId);
+      if (finger) finger.target = this.toField(event.clientX, event.clientY);
     });
-    canvas.addEventListener('pointerup', this.release);
-    // System może zabrać dotyk, np. przy geście z krawędzi ekranu.
-    canvas.addEventListener('pointercancel', this.release);
+    // System może zabrać dotyk (pointercancel), np. przy geście z krawędzi ekranu.
+    for (const name of ['pointerup', 'pointercancel'] as const) {
+      canvas.addEventListener(name, (event) => this.fingers.delete(event.pointerId));
+    }
 
     window.addEventListener('keydown', (event) => this.keys.add(event.code));
     window.addEventListener('keyup', (event) => this.keys.delete(event.code));
@@ -37,23 +43,26 @@ export class Controls {
     window.addEventListener('blur', () => this.keys.clear());
   }
 
-  read(): PlayerInput {
-    const direction = { x: 0, y: 0 };
-    for (const key of this.keys) {
-      direction.x += KEY_DIRECTIONS[key]?.x ?? 0;
-      direction.y += KEY_DIRECTIONS[key]?.y ?? 0;
+  read(): Inputs {
+    return { left: this.readSide('left'), right: this.readSide('right') };
+  }
+
+  private readSide(side: Side): PlayerInput {
+    // Liczy się pierwszy palec na połowie, więc oparta później dłoń nie przejmie paletki.
+    let target: Vec2 | null = null;
+    for (const finger of this.fingers.values()) {
+      if (finger.side === side) {
+        target = finger.target;
+        break;
+      }
     }
-    return { target: this.target, direction };
+    const direction = { x: 0, y: 0 };
+    for (const code of this.keys) {
+      const key = KEYS[code];
+      if (key?.side !== side) continue;
+      direction.x += key.x;
+      direction.y += key.y;
+    }
+    return { target, direction };
   }
-
-  private follow(event: PointerEvent): void {
-    this.target = this.toField(event.clientX, event.clientY);
-  }
-
-  // Funkcja strzałkowa zachowuje „this”, gdy przekazujemy ją do addEventListener.
-  private readonly release = (event: PointerEvent): void => {
-    if (event.pointerId !== this.pointerId) return;
-    this.pointerId = null;
-    this.target = null;
-  };
 }

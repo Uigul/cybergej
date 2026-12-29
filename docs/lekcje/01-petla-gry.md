@@ -1,5 +1,7 @@
 # Etap 1: pętla gry, ruch i Canvas
 
+> Lekcja opisuje kod z początku projektu (commit `2cd4fef`). Część plików wygląda dziś inaczej.
+
 Krążek odbija się od ścian, a cyjanowa paletka idzie za palcem, myszą lub WASD. Krążek jeszcze przez nią przelatuje: zderzenia, gole i drugi gracz to etap 2.
 
 ## Jak płynie jedna klatka
