@@ -35,19 +35,19 @@ const paddles = (page: Page) =>
 test('dwa palce naraz poruszają dwiema paletkami', async ({ page }) => {
   await startMatch(page);
   const touch = await page.context().newCDPSession(page);
-  // Przy ekranie 1280×800 skala wynosi 0,8: piksel (320, 160) to (400, 200) na boisku.
+  // Przy ekranie 800×500 skala wynosi 0,5: piksel (200, 100) to (400, 200) na boisku.
   await touch.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
     touchPoints: [
-      { x: 160, y: 400, id: 1 },
-      { x: 1120, y: 400, id: 2 },
+      { x: 100, y: 250, id: 1 },
+      { x: 700, y: 250, id: 2 },
     ],
   });
   await touch.send('Input.dispatchTouchEvent', {
     type: 'touchMove',
     touchPoints: [
-      { x: 320, y: 160, id: 1 },
-      { x: 960, y: 640, id: 2 },
+      { x: 200, y: 100, id: 1 },
+      { x: 600, y: 400, id: 2 },
     ],
   });
   await expect.poll(() => paddles(page)).toEqual([[400, 200], [1200, 800]]);
@@ -56,9 +56,9 @@ test('dwa palce naraz poruszają dwiema paletkami', async ({ page }) => {
   await touch.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
     touchPoints: [
-      { x: 320, y: 160, id: 1 },
-      { x: 960, y: 640, id: 2 },
-      { x: 100, y: 700, id: 3 },
+      { x: 200, y: 100, id: 1 },
+      { x: 600, y: 400, id: 2 },
+      { x: 60, y: 440, id: 3 },
     ],
   });
   await page.waitForTimeout(150);
